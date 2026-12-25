@@ -64,7 +64,7 @@ async function cardOf({ name, description, homepage, html_url, pushed_at, starga
   find("h2").textContent = name;
   find(".code").href = html_url;
   find(".code span").textContent = name;
-  if (stargazers_count) find(".stars span").textContent = stargazers_count;
+  if (stargazers_count) find(".count").textContent = stargazers_count;
   else find(".stars").remove();
   for (const time of card.querySelectorAll("time")) {
     time.dateTime = pushed_at;

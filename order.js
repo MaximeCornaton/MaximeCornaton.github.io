@@ -10,19 +10,27 @@ const ORDERS = {
 const GLIDE = { duration: 520, easing: "cubic-bezier(0.3, 1.3, 0.5, 1)" };
 const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** Puts the cards in this order from the start of the row, each gliding from where it was. */
+/** The cards on their way to their places. */
+let glides = [];
+
+/** A card that comes to its place from this far. */
+const glideFrom = (card, away) => card.animate({ transform: [`translateX(${away}px)`, "none"] }, GLIDE);
+
+/** Puts the cards in this order from the start of the row, each gliding from where it is seen. */
 function arrange(row, cards) {
   const leftOf = (card) => card.getBoundingClientRect().left;
   const before = new Map(cards.map((card) => [card, leftOf(card)]));
-  // A card that is moved in the page would come in again.
-  row.classList.add("arranged");
+  // Those still on their way go on from where they are seen, and not from where they were going.
+  for (const glide of glides) glide.cancel();
+  // A card that is moved in the page would come in again, and the row would follow the card it stands on.
+  row.classList.add("arranged", "gliding");
   row.replaceChildren(...cards);
   row.scrollTo({ left: 0, behavior: "instant" });
-  if (lessMotion.matches) return;
-  for (const card of cards) {
-    const moved = before.get(card) - leftOf(card);
-    if (moved) card.animate({ transform: [`translateX(${moved}px)`, "none"] }, GLIDE);
-  }
+  glides = lessMotion.matches ? [] : cards.map((card) => glideFrom(card, before.get(card) - leftOf(card)));
+  Promise.all(glides.map(({ finished }) => finished)).then(
+    () => row.classList.remove("gliding"),
+    () => {}, // Another order was asked for on the way: its own glides say when the cards are in their places
+  );
 }
 
 /** Offers the orders above the row, which comes in the first of them. */

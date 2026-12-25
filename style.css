@@ -154,10 +154,13 @@ header > p {
   text-wrap: balance;
 }
 .row {
+  /* How much higher than the line is what a finger aims at, on each side of it */
+  --reach: 9px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  row-gap: var(--reach);
   margin-top: 16px;
 }
 nav {
@@ -165,11 +168,11 @@ nav {
   gap: clamp(16px, 2vw, 24px);
   font-weight: 700;
 }
-/* The order of the projects. What a finger aims at is higher than the line, and takes no more room than it */
+/* The order of the projects. It takes no more room than its line */
 #order {
   display: flex;
   gap: clamp(8px, 2vw, 20px);
-  margin-block: -9px;
+  margin-block: calc(-1 * var(--reach));
 }
 #order[hidden] {
   display: none;
@@ -185,6 +188,10 @@ main {
   scroll-padding-inline: var(--side);
   /* Above and below, the room for the light behind a picture */
   padding: calc(3 * var(--air) + 10px) var(--side) calc(2 * var(--air));
+}
+/* A row that snaps would follow the card it stands on, while the cards change places */
+main.gliding {
+  scroll-snap-type: none;
 }
 article {
   /* Two fill the width of the text. Narrower on a low screen, so that the page holds in it */
@@ -236,6 +243,9 @@ article > p {
   margin-top: 12px;
   color: var(--soft);
   font-size: 15px;
+}
+.stars {
+  white-space: nowrap;
 }
 .facts a {
   color: var(--ink);
