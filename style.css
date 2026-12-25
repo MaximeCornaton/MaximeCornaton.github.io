@@ -58,10 +58,14 @@ a {
   border-radius: 4px;
 }
 
-/* Said by a screen reader only */
+/* Said by a screen reader only: it takes no room, whatever the length of the word */
 .unseen {
   position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* The language and the light */
