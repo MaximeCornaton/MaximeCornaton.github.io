@@ -38,10 +38,19 @@
       <h1 id="name" itemprop="name">Maxime Cornaton</h1>
       <p lang="en">I build open source tools for people who code with AI agents.</p>
       <p lang="fr">Je crée des outils open source pour celles et ceux qui codent avec des agents IA.</p>
-      <nav>
-        <a itemprop="sameAs" href="https://github.com/MaximeCornaton">GitHub</a>
-        <a itemprop="sameAs" href="https://www.linkedin.com/in/maximecornaton/">LinkedIn</a>
-      </nav>
+      <div class="row">
+        <nav>
+          <a itemprop="sameAs" href="https://github.com/MaximeCornaton">GitHub</a>
+          <a itemprop="sameAs" href="https://www.linkedin.com/in/maximecornaton/">LinkedIn</a>
+        </nav>
+        <!-- Shown by order.js once there is something to sort -->
+        <div id="order" role="group" aria-labelledby="order-name" hidden>
+          <span class="unseen" id="order-name"><span lang="en">Sort the projects</span><span lang="fr">Trier les projets</span></span>
+          <button type="button" data-order="latest"><span lang="en">Latest</span><span lang="fr">Récents</span></button>
+          <button type="button" data-order="stars"><span lang="en">Stars</span><span lang="fr">Étoiles</span></button>
+          <button type="button" data-order="name"><span lang="en">A to Z</span><span lang="fr">A à Z</span></button>
+        </div>
+      </div>
     </header>
     <main id="projects">
       <p lang="en">My projects are <a href="https://github.com/MaximeCornaton?tab=repositories">on GitHub</a>.</p>
@@ -58,6 +67,7 @@
         <p lang="fr"></p>
         <div class="facts">
           <a class="code">Code <span class="unseen"></span></a>
+          <span class="stars"><span aria-hidden="true">★</span> <span class="unseen"><span lang="en">Stars:</span><span lang="fr">Étoiles :</span></span><span class="count"></span></span>
           <span lang="en">Updated <time></time></span>
           <span lang="fr">Mis à jour <time></time></span>
         </div>

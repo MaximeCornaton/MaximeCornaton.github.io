@@ -23,6 +23,8 @@
   --side: max(24px, (100% - 1040px) / 2);
   /* The one measure of the spaces: less of it on a low screen, so that the page holds in it */
   --air: clamp(5px, 3.2dvh - 12px, 20px);
+  /* What a finger aims at is at least this wide and high */
+  --tap: 44px;
   --quick: 0.2s ease-out;
   /* Goes a little too far, then settles */
   --spring: linear(0, 0.36 12%, 0.88 26%, 1.07 38%, 1.1 45%, 1.02 62%, 0.99 76%, 1);
@@ -75,9 +77,9 @@ a {
   gap: 12px;
   padding: var(--air) var(--side) 0;
 }
-#choices button {
-  min-width: 44px;
-  height: 44px;
+:is(#choices, #order) button {
+  min-width: var(--tap);
+  height: var(--tap);
   padding: 0;
   border: 0;
   background: none;
@@ -87,7 +89,7 @@ a {
   font-weight: 700;
   cursor: pointer;
 }
-#choices [aria-pressed="true"] {
+:is(#choices, #order) [aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline 2px;
   text-underline-offset: 4px;
@@ -153,11 +155,29 @@ header > p {
   font-size: clamp(19px, 2.2vw, 23px);
   text-wrap: balance;
 }
+.row {
+  /* How much higher than the line is what a finger aims at, on each side of it */
+  --over: calc((var(--tap) - 1lh) / 2);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  row-gap: var(--over);
+  margin-top: 16px;
+}
 nav {
   display: flex;
-  gap: 24px;
-  margin-top: 16px;
+  gap: clamp(16px, 2vw, 24px);
   font-weight: 700;
+}
+/* The order of the projects. It takes no more room than its line */
+#order {
+  display: flex;
+  gap: clamp(8px, 2vw, 20px);
+  margin-block: calc(-1 * var(--over));
+}
+#order[hidden] {
+  display: none;
 }
 
 /* The projects: one row, that is swiped when it is wider than the screen */
@@ -170,6 +190,10 @@ main {
   scroll-padding-inline: var(--side);
   /* Above and below, the room for the light behind a picture */
   padding: calc(3 * var(--air) + 10px) var(--side) calc(2 * var(--air));
+}
+/* A row that snaps would follow the card it stands on, while the cards change places */
+main.gliding {
+  scroll-snap-type: none;
 }
 article {
   /* Two fill the width of the text. Narrower on a low screen, so that the page holds in it */
@@ -222,6 +246,9 @@ article > p {
   color: var(--soft);
   font-size: 15px;
 }
+.stars {
+  white-space: nowrap;
+}
 .facts a {
   color: var(--ink);
   font-weight: 700;
@@ -231,7 +258,7 @@ article > p {
   a:hover {
     text-decoration-color: currentColor;
   }
-  #choices button:hover {
+  :is(#choices, #order) button:hover {
     color: var(--ink);
   }
   .page:hover .picture::before {
@@ -250,7 +277,7 @@ article > p {
   header > :not(h1) {
     animation: rise 0.6s ease-out 0.45s backwards;
   }
-  article {
+  main:not(.arranged) article {
     animation: rise 0.7s ease-out calc(var(--place) * 110ms + 0.1s) backwards;
   }
   /* What stands there until the projects come: seen only if they are late */
