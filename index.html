@@ -16,7 +16,8 @@
     <!-- Before the first picture: the light and the language that were chosen are there at once -->
     <script type="module" src="main.js" blocking="render"></script>
   </head>
-  <body>
+  <!-- itemprop: what a search engine reads of the person, on the very words of the page -->
+  <body itemscope itemtype="https://schema.org/ProfilePage">
     <div id="choices">
       <div role="group" aria-label="Language">
         <button type="button" data-language="en" lang="en">EN</button>
@@ -26,13 +27,13 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg>
       </button>
     </div>
-    <header>
-      <h1 id="name">Maxime Cornaton</h1>
+    <header itemprop="mainEntity" itemscope itemtype="https://schema.org/Person">
+      <h1 id="name" itemprop="name">Maxime Cornaton</h1>
       <p lang="en">I build open source tools for people who code with AI agents.</p>
       <p lang="fr">Je crée des outils open source pour celles et ceux qui codent avec des agents IA.</p>
       <nav>
-        <a href="https://github.com/MaximeCornaton">GitHub</a>
-        <a href="https://www.linkedin.com/in/maximecornaton/">LinkedIn</a>
+        <a itemprop="sameAs" href="https://github.com/MaximeCornaton">GitHub</a>
+        <a itemprop="sameAs" href="https://www.linkedin.com/in/maximecornaton/">LinkedIn</a>
       </nav>
     </header>
     <main id="projects">
