@@ -13,6 +13,7 @@ Its words and its picture are those its own page shares, in English under `en/` 
 | `choices.js` | The language and the light, kept from one visit to the next |
 | `name.js` | The letters of the name |
 | `projects.js` | The projects |
+| `order.js` | Their order: latest, most starred, or by name |
 | `social.png` | The picture shown when the page is shared |
 
 To see it on your machine: `python3 -m http.server`, then http://localhost:8000.

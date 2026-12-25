@@ -1,6 +1,8 @@
 // The projects, with nothing to keep up to date. GitHub says which there are: a public repository with a description and
 // a page of its own. That page says the rest: its description in each language, and the picture it shares.
 
+import { offerOrders } from "./order.js";
+
 const LIST = "https://api.github.com/users/MaximeCornaton/repos?sort=pushed&per_page=100";
 /** A page that takes longer than this is done without: GitHub's description stands for it. */
 const PATIENCE_MS = 4000;
@@ -54,7 +56,7 @@ function showPicture(box, address) {
 }
 
 /** The card of a project, its place in the row given. Its words come from elsewhere: always as text, never as HTML. */
-async function cardOf({ name, description, homepage, html_url, pushed_at }, place) {
+async function cardOf({ name, description, homepage, html_url, pushed_at, stargazers_count }, place) {
   const card = document.getElementById("project").content.cloneNode(true).firstElementChild;
   const find = (selector) => card.querySelector(selector);
   card.style.setProperty("--place", place);
@@ -62,6 +64,8 @@ async function cardOf({ name, description, homepage, html_url, pushed_at }, plac
   find("h2").textContent = name;
   find(".code").href = html_url;
   find(".code span").textContent = name;
+  if (stargazers_count) find(".stars span").textContent = stargazers_count;
+  else find(".stars").remove();
   for (const time of card.querySelectorAll("time")) {
     time.dateTime = pushed_at;
     time.textContent = ago(pushed_at, time.parentElement.lang);
@@ -80,5 +84,10 @@ const answer = await fetch(LIST).catch(() => null);
 if (answer?.ok) {
   const projects = (await answer.json()).filter(isProject);
   const cards = await Promise.all(projects.map(cardOf));
-  if (cards.length) document.getElementById("projects").replaceChildren(...cards);
+  const row = document.getElementById("projects");
+  if (cards.length) row.replaceChildren(...cards);
+  offerOrders(
+    row,
+    cards.map((card, at) => ({ card, project: projects[at] })),
+  );
 }

@@ -75,7 +75,7 @@ a {
   gap: 12px;
   padding: var(--air) var(--side) 0;
 }
-#choices button {
+:is(#choices, #order) button {
   min-width: 44px;
   height: 44px;
   padding: 0;
@@ -87,7 +87,7 @@ a {
   font-weight: 700;
   cursor: pointer;
 }
-#choices [aria-pressed="true"] {
+:is(#choices, #order) [aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline 2px;
   text-underline-offset: 4px;
@@ -153,11 +153,26 @@ header > p {
   font-size: clamp(19px, 2.2vw, 23px);
   text-wrap: balance;
 }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
 nav {
   display: flex;
-  gap: 24px;
-  margin-top: 16px;
+  gap: clamp(16px, 2vw, 24px);
   font-weight: 700;
+}
+/* The order of the projects. What a finger aims at is higher than the line, and takes no more room than it */
+#order {
+  display: flex;
+  gap: clamp(8px, 2vw, 20px);
+  margin-block: -9px;
+}
+#order[hidden] {
+  display: none;
 }
 
 /* The projects: one row, that is swiped when it is wider than the screen */
@@ -231,7 +246,7 @@ article > p {
   a:hover {
     text-decoration-color: currentColor;
   }
-  #choices button:hover {
+  :is(#choices, #order) button:hover {
     color: var(--ink);
   }
   .page:hover .picture::before {
@@ -250,7 +265,7 @@ article > p {
   header > :not(h1) {
     animation: rise 0.6s ease-out 0.45s backwards;
   }
-  article {
+  main:not(.arranged) article {
     animation: rise 0.7s ease-out calc(var(--place) * 110ms + 0.1s) backwards;
   }
   /* What stands there until the projects come: seen only if they are late */
