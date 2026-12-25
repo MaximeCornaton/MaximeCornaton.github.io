@@ -19,6 +19,8 @@
   --soft: light-dark(#5b606d, #9da2b0);
   --line: light-dark(#e4e6eb, #2b2e38);
   --round: 16px;
+  /* What stands on each side of the text. The row of projects goes through it, to the edges of the screen */
+  --side: max(24px, (100% - 1040px) / 2);
   --quick: 0.2s ease-out;
   /* Goes a little too far, then settles */
   --spring: linear(0, 0.36 12%, 0.88 26%, 1.07 38%, 1.1 45%, 1.02 62%, 0.99 76%, 1);
@@ -39,8 +41,6 @@
   box-sizing: border-box;
 }
 body {
-  width: min(1040px, 100% - 48px);
-  margin: 28px auto 72px;
   background: var(--paper);
   color: var(--ink);
   font: 500 17px/1.55 Nunito, system-ui, sans-serif;
@@ -61,6 +61,7 @@ a {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+  padding: clamp(6px, 2dvh, 28px) var(--side) 0;
 }
 #choices button {
   min-width: 44px;
@@ -94,7 +95,7 @@ a {
 
 /* The name */
 header {
-  margin-top: clamp(40px, 9vh, 96px);
+  padding: clamp(4px, 14dvh - 72px, 88px) var(--side) 0;
 }
 h1,
 h2 {
@@ -103,7 +104,7 @@ h2 {
 }
 h1 {
   width: fit-content;
-  font-size: clamp(42px, 8.5vw, 88px);
+  font-size: clamp(42px, min(8.5vw, 11dvh), 88px);
   line-height: 1.05;
   cursor: default;
 }
@@ -132,8 +133,7 @@ h1 {
   --hue: #8b72f8;
 }
 header > p {
-  max-width: 36ch;
-  margin-top: 18px;
+  margin-top: clamp(10px, 2dvh, 18px);
   color: var(--soft);
   font-size: clamp(19px, 2.2vw, 23px);
   text-wrap: balance;
@@ -141,16 +141,26 @@ header > p {
 nav {
   display: flex;
   gap: 24px;
-  margin-top: 24px;
+  margin-top: clamp(12px, 2.6dvh, 24px);
   font-weight: 700;
 }
 
-/* The projects */
+/* The projects: one row, that is swiped when it is wider than the screen */
 main {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 56px 32px;
-  margin-top: clamp(56px, 10vh, 88px);
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+  scrollbar-width: thin;
+  /* Above and below, the room for the light behind a picture */
+  padding: clamp(24px, 14dvh - 66px, 64px) var(--side) clamp(12px, 8dvh - 40px, 40px);
+}
+article {
+  /* Two fill the width of the text. Narrower on a low screen, so that the page holds in it */
+  flex: 0 0 min(504px, 84%, 56dvh);
+  scroll-snap-align: start;
 }
 .open {
   display: block;
@@ -178,13 +188,14 @@ img {
   border-radius: var(--round);
 }
 h2 {
-  margin-top: 20px;
+  margin-top: clamp(12px, 2.2dvh, 20px);
   font-size: 26px;
   text-transform: capitalize;
 }
 article > p {
   margin-top: 4px;
   color: var(--soft);
+  font-size: 16px;
 }
 .facts {
   display: flex;
