@@ -4,27 +4,33 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Maxime Cornaton</title>
-    <meta name="description" content="Maxime Cornaton builds open source tools for people who code with AI agents.">
+    <meta name="description" property="og:description" content="Maxime Cornaton builds open source tools for people who code with AI agents.">
     <link rel="canonical" href="https://maximecornaton.github.io/">
     <meta property="og:type" content="profile">
     <meta property="og:title" content="Maxime Cornaton">
-    <meta property="og:description" content="Open source tools for people who code with AI agents.">
     <meta property="og:url" content="https://maximecornaton.github.io/">
+    <meta property="og:image" content="https://maximecornaton.github.io/social.png">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="640">
+    <meta property="og:image:alt" content="Maxime Cornaton, in letters of five colours">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <!-- Read before anything is drawn: the page comes in the language and the light that were chosen -->
+    <script src="choices.js"></script>
     <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-    <!-- Before the first picture: the light and the language that were chosen are there at once -->
-    <script type="module" src="main.js" blocking="render"></script>
+    <script type="module" src="name.js"></script>
+    <script type="module" src="projects.js"></script>
   </head>
   <!-- itemprop: what a search engine reads of the person, on the very words of the page -->
   <body itemscope itemtype="https://schema.org/ProfilePage">
     <div id="choices">
-      <div role="group" aria-label="Language">
-        <button type="button" data-language="en" lang="en">EN</button>
-        <button type="button" data-language="fr" lang="fr">FR</button>
-      </div>
-      <button type="button" id="light" aria-label="Light or dark">
+      <button type="button" data-language="en">EN</button>
+      <button type="button" data-language="fr">FR</button>
+      <button type="button" id="dark">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/></svg>
+        <span class="unseen" lang="en">Dark</span>
+        <span class="unseen" lang="fr">Sombre</span>
       </button>
     </div>
     <header itemprop="mainEntity" itemscope itemtype="https://schema.org/Person">
@@ -40,5 +46,21 @@
       <p lang="en">My projects are <a href="https://github.com/MaximeCornaton?tab=repositories">on GitHub</a>.</p>
       <p lang="fr">Mes projets sont <a href="https://github.com/MaximeCornaton?tab=repositories">sur GitHub</a>.</p>
     </main>
+    <!-- One project: projects.js fills it -->
+    <template id="project">
+      <article>
+        <a class="page">
+          <div class="picture"><img alt="" width="1280" height="640"></div>
+          <h2></h2>
+        </a>
+        <p lang="en"></p>
+        <p lang="fr"></p>
+        <div class="facts">
+          <a class="code">Code <span class="unseen"></span></a>
+          <span lang="en">Updated <time></time></span>
+          <span lang="fr">Mis à jour <time></time></span>
+        </div>
+      </article>
+    </template>
   </body>
 </html>

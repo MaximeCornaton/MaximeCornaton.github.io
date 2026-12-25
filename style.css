@@ -21,6 +21,8 @@
   --round: 16px;
   /* What stands on each side of the text. The row of projects goes through it, to the edges of the screen */
   --side: max(24px, (100% - 1040px) / 2);
+  /* The one measure of the spaces: less of it on a low screen, so that the page holds in it */
+  --air: clamp(5px, 3.2dvh - 12px, 20px);
   --quick: 0.2s ease-out;
   /* Goes a little too far, then settles */
   --spring: linear(0, 0.36 12%, 0.88 26%, 1.07 38%, 1.1 45%, 1.02 62%, 0.99 76%, 1);
@@ -31,8 +33,8 @@
 :root[data-light="night"] {
   color-scheme: dark;
 }
-:root[lang="en"] [lang="fr"]:not(button),
-:root[lang="fr"] [lang="en"]:not(button) {
+:root[lang="en"] [lang="fr"],
+:root[lang="fr"] [lang="en"] {
   display: none;
 }
 
@@ -56,12 +58,18 @@ a {
   border-radius: 4px;
 }
 
+/* Said by a screen reader only */
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
 /* The language and the light */
 #choices {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
-  padding: clamp(6px, 2dvh, 28px) var(--side) 0;
+  padding: var(--air) var(--side) 0;
 }
 #choices button {
   min-width: 44px;
@@ -70,13 +78,17 @@ a {
   border: 0;
   background: none;
   color: var(--soft);
-  font: 700 15px Nunito, system-ui, sans-serif;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 #choices [aria-pressed="true"] {
   color: var(--ink);
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
 }
-#light svg {
+#dark svg {
   display: block;
   width: 22px;
   margin: auto;
@@ -84,7 +96,7 @@ a {
   stroke: var(--ink);
   stroke-width: 2;
 }
-#light path {
+#dark path {
   fill: var(--ink);
 }
 @media (scripting: none) {
@@ -95,7 +107,7 @@ a {
 
 /* The name */
 header {
-  padding: clamp(4px, 14dvh - 72px, 88px) var(--side) 0;
+  padding: calc(3 * var(--air)) var(--side) 0;
 }
 h1,
 h2 {
@@ -104,7 +116,7 @@ h2 {
 }
 h1 {
   width: fit-content;
-  font-size: clamp(42px, min(8.5vw, 11dvh), 88px);
+  font-size: clamp(42px, min(8.5vw, 10dvh), 88px);
   line-height: 1.05;
   cursor: default;
 }
@@ -112,28 +124,27 @@ h1 {
   display: inline-block;
   white-space: nowrap;
 }
-.letter {
-  --near: 0;
+.word > span {
   display: inline-block;
-  color: color-mix(in oklab, var(--hue) calc(var(--near) * 100%), var(--ink));
+  color: color-mix(in oklab, var(--hue) calc(var(--near, 0) * 100%), var(--ink));
 }
-[data-hue="0"] {
+.word > :nth-child(5n + 1) {
   --hue: #fb6340;
 }
-[data-hue="1"] {
+.word > :nth-child(5n + 2) {
   --hue: #f5b400;
 }
-[data-hue="2"] {
+.word > :nth-child(5n + 3) {
   --hue: #0bb87a;
 }
-[data-hue="3"] {
+.word > :nth-child(5n + 4) {
   --hue: #2f86e4;
 }
-[data-hue="4"] {
+.word > :nth-child(5n) {
   --hue: #8b72f8;
 }
 header > p {
-  margin-top: clamp(10px, 2dvh, 18px);
+  margin-top: 12px;
   color: var(--soft);
   font-size: clamp(19px, 2.2vw, 23px);
   text-wrap: balance;
@@ -141,7 +152,7 @@ header > p {
 nav {
   display: flex;
   gap: 24px;
-  margin-top: clamp(12px, 2.6dvh, 24px);
+  margin-top: 16px;
   font-weight: 700;
 }
 
@@ -153,32 +164,30 @@ main {
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--side);
-  scrollbar-width: thin;
   /* Above and below, the room for the light behind a picture */
-  padding: clamp(24px, 14dvh - 66px, 64px) var(--side) clamp(12px, 8dvh - 40px, 40px);
+  padding: calc(3 * var(--air) + 10px) var(--side) calc(2 * var(--air));
 }
 article {
   /* Two fill the width of the text. Narrower on a low screen, so that the page holds in it */
   flex: 0 0 min(504px, 84%, 56dvh);
+  position: relative;
   scroll-snap-align: start;
 }
-.open {
+.page {
   display: block;
   text-decoration: none;
 }
 .picture {
-  --x: 0.5;
-  --y: 0.5;
   position: relative;
 }
-/* Its own colours, as a light behind it */
+/* Its own colours, as a light under it. The blur stays below its top, which the row would cut */
 .picture::before {
   content: "";
   position: absolute;
-  inset: 8% 4% -4%;
+  inset: 24% 4% -4%;
   z-index: -1;
   background: var(--picture) center / cover;
-  filter: blur(28px);
+  filter: blur(20px);
   opacity: 0;
 }
 img {
@@ -188,11 +197,16 @@ img {
   border-radius: var(--round);
 }
 h2 {
-  margin-top: clamp(12px, 2.2dvh, 20px);
+  margin-top: 14px;
   font-size: 26px;
   text-transform: capitalize;
 }
 article > p {
+  /* No longer than this, whatever a project says of itself: the height of the page is known */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
   margin-top: 4px;
   color: var(--soft);
   font-size: 16px;
@@ -216,14 +230,14 @@ article > p {
   #choices button:hover {
     color: var(--ink);
   }
-  .open:hover .picture::before {
+  .page:hover .picture::before {
     opacity: 0.55;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .letter {
-    translate: 0 calc(var(--near) * -0.16em);
+  .word > span {
+    translate: 0 calc(var(--near, 0) * -0.16em);
     transition:
       translate var(--quick),
       color var(--quick);
@@ -236,33 +250,29 @@ article > p {
     animation: rise 0.7s ease-out calc(var(--place) * 110ms + 0.1s) backwards;
   }
   /* What stands there until the projects come: seen only if they are late */
-  main > p {
-    animation: rise 0.6s ease-out 2s backwards;
+  @media (scripting: enabled) {
+    main > p {
+      animation: rise 0.6s ease-out 2s backwards;
+    }
   }
   .picture::before {
     transition: opacity 0.4s ease-out;
-  }
-  #light svg {
-    transition: rotate 0.5s var(--spring);
-  }
-  :root[data-light="night"] #light svg {
-    rotate: 180deg;
   }
   /* The picture leans towards the pointer */
   .picture {
     transition: transform 0.35s ease-out;
   }
   @media (hover: hover) {
-    .open:hover .picture {
-      transform: perspective(900px) rotateX(calc((0.5 - var(--y)) * 7deg)) rotateY(calc((var(--x) - 0.5) * 9deg)) scale(1.015);
+    .page:hover .picture {
+      transform: perspective(900px) rotateX(calc((0.5 - var(--y, 0.5)) * 7deg)) rotateY(calc((var(--x, 0.5) - 0.5) * 9deg)) scale(1.015);
       transition-duration: 0.12s;
     }
   }
-  /* The new light grows from its button; the languages melt into each other */
-  :root[data-change="light"]::view-transition-old(root) {
+  /* The new light grows from its button */
+  ::view-transition-old(root) {
     animation: none;
   }
-  :root[data-change="light"]::view-transition-new(root) {
+  ::view-transition-new(root) {
     animation: grow 0.6s ease-in-out;
     mix-blend-mode: normal;
   }

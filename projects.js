@@ -1,11 +1,9 @@
 // The projects, with nothing to keep up to date. GitHub says which there are: a public repository with a description and
 // a page of its own. That page says the rest: its description in each language, and the picture it shares.
+
 const LIST = "https://api.github.com/users/MaximeCornaton/repos?sort=pushed&per_page=100";
-const SAID = {
-  en: { code: "Code", updated: "Updated" },
-  fr: { code: "Code", updated: "Mis à jour" },
-};
-const LANGUAGES = Object.keys(SAID);
+/** A page that takes longer than this is done without: GitHub's description stands for it. */
+const PATIENCE_MS = 4000;
 const DAY_MS = 86_400_000;
 /** The units a date is said in, in days, the largest first. */
 const UNITS = [
@@ -26,65 +24,61 @@ function ago(date, language) {
   return new Intl.RelativeTimeFormat(language, { numeric: "auto" }).format(-Math.floor(days / length), unit);
 }
 
-/** What the page of a project says of itself in a language, if it can be read and has that language. */
+/** What the page of a project says of itself in a language, as far as it can be read. */
 async function headOf(homepage, language) {
   try {
-    const answer = await fetch(new URL(`${language}/`, homepage));
+    const address = `${homepage.replace(/\/$/, "")}/${language}/`;
+    const answer = await fetch(address, { signal: AbortSignal.timeout(PATIENCE_MS) });
     if (!answer.ok) return {};
     const { head } = new DOMParser().parseFromString(await answer.text(), "text/html");
-    const said = (property) => head.querySelector(`meta[property="og:${property}"]`)?.content;
-    return { description: said("description"), picture: said("image") };
+    const said = (property) => head.querySelector(`meta[property~="og:${property}"]`)?.content;
+    const image = said("image");
+    return { description: said("description"), picture: image && new URL(image, answer.url).href };
   } catch {
     return {};
   }
 }
 
-/** An element with its text or its children: never HTML, since the words come from elsewhere. */
-function make(name, attributes, ...children) {
-  const element = document.createElement(name);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-  element.append(...children);
-  return element;
-}
-/** The same element in each language: style.css shows one. */
-const inEach = (name, text) => LANGUAGES.map((lang) => make(name, { lang }, text(lang)));
-
-function pictureOf(address) {
-  const image = make("img", { src: address, alt: "", width: 1280, height: 640 });
-  const picture = make("div", { class: "picture" }, image);
-  picture.style.setProperty("--picture", `url("${encodeURI(address)}")`);
-  picture.addEventListener("pointermove", ({ clientX, clientY }) => {
-    const { left, top, width, height } = picture.getBoundingClientRect();
-    picture.style.setProperty("--x", ((clientX - left) / width).toFixed(3));
-    picture.style.setProperty("--y", ((clientY - top) / height).toFixed(3));
+/** The picture, which leans towards the pointer over a light of its own colours; without one, its place goes. */
+function showPicture(box, address) {
+  if (!address) return box.remove();
+  const image = box.querySelector("img");
+  image.addEventListener("error", () => box.remove());
+  image.src = address;
+  box.style.setProperty("--picture", `url("${CSS.escape(address)}")`);
+  box.addEventListener("pointermove", ({ clientX, clientY }) => {
+    const { left, top, width, height } = box.getBoundingClientRect();
+    box.style.setProperty("--x", ((clientX - left) / width).toFixed(3));
+    box.style.setProperty("--y", ((clientY - top) / height).toFixed(3));
   });
-  return picture;
 }
 
+/** The card of a project, its place in the row given. Its words come from elsewhere: always as text, never as HTML. */
 async function cardOf({ name, description, homepage, html_url, pushed_at }, place) {
-  const heads = await Promise.all(LANGUAGES.map((language) => headOf(homepage, language)));
-  const said = Object.fromEntries(LANGUAGES.map((language, at) => [language, heads[at].description ?? description]));
-  const address = heads.find(({ picture }) => picture)?.picture;
-  const card = make(
-    "article",
-    {},
-    make("a", { class: "open", href: homepage }, ...(address ? [pictureOf(address)] : []), make("h2", {}, name)),
-    ...inEach("p", (language) => said[language]),
-    make(
-      "div",
-      { class: "facts" },
-      make("a", { href: html_url }, ...inEach("span", (language) => SAID[language].code)),
-      ...inEach("span", (language) => `${SAID[language].updated} ${ago(pushed_at, language)}`),
-    ),
-  );
+  const card = document.getElementById("project").content.cloneNode(true).firstElementChild;
+  const find = (selector) => card.querySelector(selector);
   card.style.setProperty("--place", place);
+  find(".page").href = homepage;
+  find("h2").textContent = name;
+  find(".code").href = html_url;
+  find(".code span").textContent = name;
+  for (const time of card.querySelectorAll("time")) {
+    time.dateTime = pushed_at;
+    time.textContent = ago(pushed_at, time.parentElement.lang);
+  }
+  const texts = [...card.querySelectorAll("p")];
+  const heads = await Promise.all(texts.map(({ lang }) => headOf(homepage, lang)));
+  texts.forEach((text, at) => {
+    text.textContent = heads[at].description ?? description;
+  });
+  showPicture(find(".picture"), heads.find(({ picture }) => picture)?.picture);
   return card;
 }
 
-/** Without an answer of GitHub, the page keeps its link to it. */
-export async function showProjects(box) {
-  const answer = await fetch(LIST).catch(() => null);
-  if (!answer?.ok) return;
+// Without an answer of GitHub, the page keeps its link to it.
+const answer = await fetch(LIST).catch(() => null);
+if (answer?.ok) {
   const projects = (await answer.json()).filter(isProject);
-  if (projects.length) box.replaceChildren(...(await Promise.all(projects.map(cardOf))));
+  const cards = await Promise.all(projects.map(cardOf));
+  if (cards.length) document.getElementById("projects").replaceChildren(...cards);
 }
