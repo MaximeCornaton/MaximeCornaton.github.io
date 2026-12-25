@@ -10,24 +10,91 @@
   font-display: swap;
   src: url("fonts/nunito.woff2") format("woff2");
 }
+
+/* The page follows the system, or what the reader chose */
 :root {
   color-scheme: light dark;
   --paper: light-dark(#fff, #0e0f13);
   --ink: light-dark(#14161c, #f2f3f6);
   --soft: light-dark(#5b606d, #9da2b0);
-  --line: light-dark(#e4e6eb, #272a33);
-  --round: 14px;
+  --line: light-dark(#e4e6eb, #2b2e38);
+  --round: 16px;
+  --quick: 0.2s ease-out;
+  /* Goes a little too far, then settles */
+  --spring: linear(0, 0.36 12%, 0.88 26%, 1.07 38%, 1.1 45%, 1.02 62%, 0.99 76%, 1);
 }
+:root[data-light="day"] {
+  color-scheme: light;
+}
+:root[data-light="night"] {
+  color-scheme: dark;
+}
+:root[lang="en"] [lang="fr"]:not(button),
+:root[lang="fr"] [lang="en"]:not(button) {
+  display: none;
+}
+
 * {
   margin: 0;
   box-sizing: border-box;
 }
 body {
   width: min(1040px, 100% - 48px);
-  margin: clamp(56px, 12vh, 128px) auto 72px;
+  margin: 28px auto 72px;
   background: var(--paper);
   color: var(--ink);
   font: 500 17px/1.55 Nunito, system-ui, sans-serif;
+}
+a {
+  color: inherit;
+  text-decoration: underline 2px var(--line);
+  text-underline-offset: 4px;
+}
+:is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* The language and the light */
+#choices {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+#choices button {
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: 700 15px Nunito, system-ui, sans-serif;
+  cursor: pointer;
+}
+#choices [aria-pressed="true"] {
+  color: var(--ink);
+}
+#light svg {
+  display: block;
+  width: 22px;
+  margin: auto;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+#light path {
+  fill: var(--ink);
+}
+@media (scripting: none) {
+  #choices {
+    display: none;
+  }
+}
+
+/* The name */
+header {
+  margin-top: clamp(40px, 9vh, 96px);
 }
 h1,
 h2 {
@@ -35,80 +102,189 @@ h2 {
   letter-spacing: -0.015em;
 }
 h1 {
-  font-size: clamp(34px, 5vw, 46px);
-  line-height: 1.1;
+  width: fit-content;
+  font-size: clamp(42px, 8.5vw, 88px);
+  line-height: 1.05;
+  cursor: default;
+}
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.letter {
+  --near: 0;
+  display: inline-block;
+  color: color-mix(in oklab, var(--hue) calc(var(--near) * 100%), var(--ink));
+}
+[data-hue="0"] {
+  --hue: #fb6340;
+}
+[data-hue="1"] {
+  --hue: #f5b400;
+}
+[data-hue="2"] {
+  --hue: #0bb87a;
+}
+[data-hue="3"] {
+  --hue: #2f86e4;
+}
+[data-hue="4"] {
+  --hue: #8b72f8;
 }
 header > p {
-  max-width: 34ch;
-  margin-top: 14px;
+  max-width: 36ch;
+  margin-top: 18px;
   color: var(--soft);
-  font-size: 20px;
+  font-size: clamp(19px, 2.2vw, 23px);
+  text-wrap: balance;
 }
 nav {
   display: flex;
   gap: 24px;
-  margin-top: 22px;
+  margin-top: 24px;
   font-weight: 700;
 }
-a {
-  color: inherit;
-  text-underline-offset: 4px;
-  text-decoration: underline var(--line);
-  text-decoration-thickness: 2px;
-}
-a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-  border-radius: 4px;
-}
+
+/* The projects */
 main {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-  gap: 48px 32px;
-  margin-top: 64px;
+  gap: 56px 32px;
+  margin-top: clamp(56px, 10vh, 88px);
 }
 .open {
   display: block;
   text-decoration: none;
 }
 .picture {
+  --x: 0.5;
+  --y: 0.5;
+  position: relative;
+}
+/* Its own colours, as a light behind it */
+.picture::before {
+  content: "";
+  position: absolute;
+  inset: 8% 4% -4%;
+  z-index: -1;
+  background: var(--picture) center / cover;
+  filter: blur(28px);
+  opacity: 0;
+}
+img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: var(--round);
 }
 h2 {
-  margin-top: 18px;
-  font-size: 24px;
+  margin-top: 20px;
+  font-size: 26px;
   text-transform: capitalize;
 }
-.project > p {
+article > p {
   margin-top: 4px;
   color: var(--soft);
 }
-.project > .facts {
+.facts {
   display: flex;
   gap: 18px;
   margin-top: 12px;
+  color: var(--soft);
   font-size: 15px;
 }
 .facts a {
   color: var(--ink);
   font-weight: 700;
 }
+
 @media (hover: hover) {
   a:hover {
     text-decoration-color: currentColor;
   }
-  .open:hover h2 {
-    text-decoration: underline 2px;
+  #choices button:hover {
+    color: var(--ink);
+  }
+  .open:hover .picture::before {
+    opacity: 0.55;
   }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .picture {
-    transition: translate 0.2s ease-out;
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter {
+    translate: 0 calc(var(--near) * -0.16em);
+    transition:
+      translate var(--quick),
+      color var(--quick);
+    animation: land 0.9s var(--spring) calc(var(--place) * 35ms) backwards;
   }
-  .open:hover .picture {
-    translate: 0 -4px;
+  header > :not(h1) {
+    animation: rise 0.6s ease-out 0.45s backwards;
+  }
+  article {
+    animation: rise 0.7s ease-out calc(var(--place) * 110ms + 0.1s) backwards;
+  }
+  /* What stands there until the projects come: seen only if they are late */
+  main > p {
+    animation: rise 0.6s ease-out 2s backwards;
+  }
+  .picture::before {
+    transition: opacity 0.4s ease-out;
+  }
+  #light svg {
+    transition: rotate 0.5s var(--spring);
+  }
+  :root[data-light="night"] #light svg {
+    rotate: 180deg;
+  }
+  /* The picture leans towards the pointer */
+  .picture {
+    transition: transform 0.35s ease-out;
+  }
+  @media (hover: hover) {
+    .open:hover .picture {
+      transform: perspective(900px) rotateX(calc((0.5 - var(--y)) * 7deg)) rotateY(calc((var(--x) - 0.5) * 9deg)) scale(1.015);
+      transition-duration: 0.12s;
+    }
+  }
+  /* The new light grows from its button; the languages melt into each other */
+  :root[data-change="light"]::view-transition-old(root) {
+    animation: none;
+  }
+  :root[data-change="light"]::view-transition-new(root) {
+    animation: grow 0.6s ease-in-out;
+    mix-blend-mode: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+@keyframes land {
+  from {
+    transform: translateY(-0.7em) rotate(-8deg);
+    color: var(--hue);
+    opacity: 0;
+  }
+  60% {
+    color: var(--hue);
+    opacity: 1;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+@keyframes grow {
+  from {
+    clip-path: circle(0 at var(--from));
+  }
+  to {
+    clip-path: circle(var(--reach) at var(--from));
   }
 }
