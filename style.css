@@ -77,7 +77,8 @@ a {
   gap: 12px;
   padding: var(--air) var(--side) 0;
 }
-:is(#choices button, #order) {
+#choices button,
+#order {
   min-width: var(--tap);
   height: var(--tap);
   padding: 0;
@@ -194,8 +195,7 @@ nav {
 [data-order] {
   grid-area: 1 / 1;
 }
-[data-order]:not(.on) {
-  visibility: hidden;
+[data-order][aria-hidden="true"] {
   opacity: 0;
 }
 
@@ -277,7 +277,8 @@ article > p {
   a:hover {
     text-decoration-color: currentColor;
   }
-  :is(#choices button, #order):hover {
+  #choices button:hover,
+  #order:hover {
     color: var(--ink);
   }
   .page:hover .picture::before {
@@ -300,14 +301,13 @@ article > p {
     animation: rise 0.7s ease-out calc(var(--place) * 110ms + 0.1s) backwards;
   }
   /* An order leaves by the top, and the next one comes from below */
-  [data-order]:not(.on) {
+  [data-order][aria-hidden="true"] {
     translate: 0 -0.8em;
     transition:
       translate var(--quick),
-      opacity var(--quick),
-      visibility var(--quick);
+      opacity var(--quick);
   }
-  [data-order].on {
+  [data-order][aria-hidden="false"] {
     animation: rise 0.4s var(--spring);
   }
   /* What stands there until the projects come: seen only if they are late */
