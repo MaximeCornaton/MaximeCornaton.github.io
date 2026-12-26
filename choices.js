@@ -2,8 +2,13 @@
 // read. Both languages are in the page, and style.css shows that of the document.
 {
   const LANGUAGES = ["en", "fr"];
-  const LANGUAGE = "me-language";
-  const LIGHT = "me-light";
+  // The sites of my projects are served at the same address, so the browser keeps one choice for all: these names and the
+  // three lights are those of their kit (menisk/site/kit/kept.ts and light.ts).
+  const LANGUAGE = "language";
+  const LIGHT = "light";
+  const SYSTEM = "system";
+  const DAY = "day";
+  const NIGHT = "night";
   const page = document.documentElement;
   const darkSystem = matchMedia("(prefers-color-scheme: dark)");
 
@@ -25,9 +30,12 @@
     LANGUAGES.find((language) => language === kept(LANGUAGE)) ??
     LANGUAGES.find((language) => navigator.language.startsWith(language)) ??
     page.lang;
-  const light = kept(LIGHT);
-  if (light) page.dataset.light = light;
-  const isDark = () => (page.dataset.light ? page.dataset.light === "night" : darkSystem.matches);
+  /** The light that was chosen, here, on another of the sites or in another tab. */
+  const follow = () => {
+    page.dataset.light = [DAY, NIGHT].find((light) => light === kept(LIGHT)) ?? SYSTEM;
+  };
+  follow();
+  const isDark = () => (page.dataset.light === SYSTEM ? darkSystem.matches : page.dataset.light === NIGHT);
 
   document.addEventListener("DOMContentLoaded", () => {
     const languages = document.querySelectorAll("[data-language]");
@@ -39,6 +47,11 @@
     };
     show();
     darkSystem.addEventListener("change", show);
+    addEventListener("storage", ({ key }) => {
+      if (key !== LIGHT && key !== null) return;
+      follow();
+      show();
+    });
 
     for (const button of languages)
       button.addEventListener("click", () => {
@@ -50,7 +63,9 @@
     let movement;
     dark.addEventListener("click", () => {
       const turn = () => {
-        page.dataset.light = isDark() ? "day" : "night";
+        // Turned to what the system says, the page follows it again.
+        const dark = !isDark();
+        page.dataset.light = dark === darkSystem.matches ? SYSTEM : dark ? NIGHT : DAY;
         keep(LIGHT, page.dataset.light);
         show();
       };

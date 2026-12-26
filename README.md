@@ -10,7 +10,7 @@ Its words and its picture are those its own page shares, in English under `en/` 
 | --- | --- |
 | `index.html` | Every word of the page, in both languages |
 | `style.css` | The look, and every movement |
-| `choices.js` | The language and the light, kept from one visit to the next |
+| `choices.js` | The language and the light, kept from one visit to the next and shared with the sites of my projects |
 | `name.js` | The letters of the name |
 | `projects.js` | The projects |
 | `order.js` | Their order: latest, most popular, or by name, one press after the other |
