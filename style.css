@@ -77,7 +77,8 @@ a {
   gap: 12px;
   padding: var(--air) var(--side) 0;
 }
-:is(#choices, #order) button {
+#choices button,
+#order {
   min-width: var(--tap);
   height: var(--tap);
   padding: 0;
@@ -89,7 +90,7 @@ a {
   font-weight: 700;
   cursor: pointer;
 }
-:is(#choices, #order) [aria-pressed="true"] {
+#choices [aria-pressed="true"] {
   color: var(--ink);
   text-decoration: underline 2px;
   text-underline-offset: 4px;
@@ -159,10 +160,8 @@ header > p {
   /* How much higher than the line is what a finger aims at, on each side of it */
   --over: calc((var(--tap) - 1lh) / 2);
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  row-gap: var(--over);
   margin-top: 16px;
 }
 nav {
@@ -170,14 +169,34 @@ nav {
   gap: clamp(16px, 2vw, 24px);
   font-weight: 700;
 }
-/* The order of the projects. It takes no more room than its line */
+/* The order of the projects: one word, and what says that a press changes it. It takes no more room than its line */
 #order {
   display: flex;
-  gap: clamp(8px, 2vw, 20px);
+  align-items: center;
+  gap: 6px;
   margin-block: calc(-1 * var(--over));
 }
 #order[hidden] {
   display: none;
+}
+#order svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The words stand in one place, as wide as the widest, each against the arrows: these never move */
+.orders {
+  display: grid;
+  justify-items: end;
+}
+[data-order] {
+  grid-area: 1 / 1;
+}
+[data-order][aria-hidden="true"] {
+  opacity: 0;
 }
 
 /* The projects: one row, that is swiped when it is wider than the screen */
@@ -258,7 +277,8 @@ article > p {
   a:hover {
     text-decoration-color: currentColor;
   }
-  :is(#choices, #order) button:hover {
+  #choices button:hover,
+  #order:hover {
     color: var(--ink);
   }
   .page:hover .picture::before {
@@ -279,6 +299,16 @@ article > p {
   }
   main:not(.arranged) article {
     animation: rise 0.7s ease-out calc(var(--place) * 110ms + 0.1s) backwards;
+  }
+  /* An order leaves by the top, and the next one comes from below */
+  [data-order][aria-hidden="true"] {
+    translate: 0 -0.8em;
+    transition:
+      translate var(--quick),
+      opacity var(--quick);
+  }
+  [data-order][aria-hidden="false"] {
+    animation: rise 0.4s var(--spring);
   }
   /* What stands there until the projects come: seen only if they are late */
   @media (scripting: enabled) {
