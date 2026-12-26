@@ -1,7 +1,7 @@
 // The order of the projects, once there is more than one: the cards glide to their new places.
 
 const latestFirst = (one, other) => other.pushed_at.localeCompare(one.pushed_at);
-/** Each order by the name its button gives. GitHub already lists the latest first. */
+/** Each order by the name its word gives. GitHub already lists the latest first. */
 const ORDERS = {
   latest: latestFirst,
   stars: (one, other) => other.stargazers_count - one.stargazers_count || latestFirst(one, other),
@@ -33,22 +33,23 @@ function arrange(row, cards) {
   );
 }
 
-/** Offers the orders above the row, which comes in the first of them. */
+/** Offers the orders above the row, which comes in the first of them: a press on the button goes to the next. */
 export function offerOrders(row, entries) {
-  const box = document.getElementById("order");
-  const buttons = [...box.querySelectorAll("button")];
-  const show = (chosen) => {
-    for (const button of buttons) button.ariaPressed = String(button === chosen);
-  };
-  for (const button of buttons)
-    button.addEventListener("click", () => {
-      const byOrder = ORDERS[button.dataset.order];
-      show(button);
-      arrange(
-        row,
-        entries.toSorted((one, other) => byOrder(one.project, other.project)).map(({ card }) => card),
-      );
-    });
-  show(buttons[0]);
-  box.hidden = entries.length < 2;
+  const button = document.getElementById("order");
+  const words = [...button.querySelectorAll("[data-order]")];
+  let at = 0;
+  const show = () => words.forEach((word, place) => word.classList.toggle("on", place === at));
+  button.addEventListener("click", () => {
+    at = (at + 1) % words.length;
+    show();
+    // Half a turn puts each arrow in the place of the other: the icon ends as it began.
+    if (!lessMotion.matches) button.querySelector("svg").animate({ rotate: ["0deg", "180deg"] }, GLIDE);
+    const byOrder = ORDERS[words[at].dataset.order];
+    arrange(
+      row,
+      entries.toSorted((one, other) => byOrder(one.project, other.project)).map(({ card }) => card),
+    );
+  });
+  show();
+  button.hidden = entries.length < 2;
 }
