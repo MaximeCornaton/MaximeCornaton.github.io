@@ -4,7 +4,7 @@ const latestFirst = (one, other) => other.pushed_at.localeCompare(one.pushed_at)
 /** Each order by the name its word gives. GitHub already lists the latest first. */
 const ORDERS = {
   latest: latestFirst,
-  stars: (one, other) => other.stargazers_count - one.stargazers_count || latestFirst(one, other),
+  popular: (one, other) => other.stargazers_count - one.stargazers_count || latestFirst(one, other),
   name: (one, other) => one.name.localeCompare(other.name),
 };
 const GLIDE = { duration: 520, easing: "cubic-bezier(0.3, 1.3, 0.5, 1)" };
