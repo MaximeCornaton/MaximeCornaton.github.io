@@ -18,6 +18,7 @@
   --ink: light-dark(#14161c, #f2f3f6);
   --soft: light-dark(#5b606d, #9da2b0);
   --line: light-dark(#e4e6eb, #2b2e38);
+  --gold: #f5b400;
   --round: 16px;
   /* What stands on each side of the text. The row of projects goes through it, to the edges of the screen */
   --side: max(24px, (100% - 1040px) / 2);
@@ -139,7 +140,7 @@ h1 {
   --hue: #fb6340;
 }
 .word > :nth-child(5n + 2) {
-  --hue: #f5b400;
+  --hue: var(--gold);
 }
 .word > :nth-child(5n + 3) {
   --hue: #0bb87a;
@@ -265,12 +266,22 @@ article > p {
   color: var(--soft);
   font-size: 15px;
 }
-.stars {
-  white-space: nowrap;
-}
-.facts a {
+.code {
   color: var(--ink);
   font-weight: 700;
+}
+/* An outline, filled for whoever points at it */
+.star {
+  white-space: nowrap;
+  text-decoration: none;
+}
+.star svg {
+  width: 1.1em;
+  vertical-align: -0.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 @media (hover: hover) {
@@ -278,8 +289,13 @@ article > p {
     text-decoration-color: currentColor;
   }
   #choices button:hover,
-  #order:hover {
+  #order:hover,
+  .star:hover {
     color: var(--ink);
+  }
+  .star:hover svg {
+    fill: var(--gold);
+    stroke: var(--gold);
   }
   .page:hover .picture::before {
     opacity: 0.55;
