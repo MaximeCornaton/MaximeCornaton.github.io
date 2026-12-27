@@ -27,8 +27,6 @@
   /* What a finger aims at is at least this wide and high */
   --tap: 44px;
   --quick: 0.2s ease-out;
-  /* A light that comes up */
-  --glow: 0.4s ease-out;
   /* Goes a little too far, then settles */
   --spring: linear(0, 0.36 12%, 0.88 26%, 1.07 38%, 1.1 45%, 1.02 62%, 0.99 76%, 1);
 }
@@ -371,15 +369,15 @@ article > p {
     }
   }
   .picture::before {
-    transition: opacity var(--glow);
+    transition: opacity 0.4s ease-out;
   }
   .stars {
-    transition: color var(--glow);
+    transition: color var(--quick);
   }
   .stars svg {
     transition:
-      fill var(--glow),
-      stroke var(--glow);
+      fill var(--quick),
+      stroke var(--quick);
   }
   /* The picture leans towards the pointer */
   .picture {
