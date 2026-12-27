@@ -27,6 +27,8 @@
   /* What a finger aims at is at least this wide and high */
   --tap: 44px;
   --quick: 0.2s ease-out;
+  /* A light that comes up */
+  --glow: 0.4s ease-out;
   /* Goes a little too far, then settles */
   --spring: linear(0, 0.36 12%, 0.88 26%, 1.07 38%, 1.1 45%, 1.02 62%, 0.99 76%, 1);
 }
@@ -312,7 +314,7 @@ article > p {
 /* From the line the name is written on to the top of its capital */
 .stars svg {
   height: 1cap;
-  fill: var(--lit, none);
+  fill: var(--lit, transparent);
   stroke: var(--lit, currentColor);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -369,7 +371,15 @@ article > p {
     }
   }
   .picture::before {
-    transition: opacity 0.4s ease-out;
+    transition: opacity var(--glow);
+  }
+  .stars {
+    transition: color var(--glow);
+  }
+  .stars svg {
+    transition:
+      fill var(--glow),
+      stroke var(--glow);
   }
   /* The picture leans towards the pointer */
   .picture {
