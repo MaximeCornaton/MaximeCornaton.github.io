@@ -272,8 +272,18 @@ article > p {
 }
 /* An outline, filled for whoever points at it */
 .star {
+  position: relative;
   white-space: nowrap;
   text-decoration: none;
+}
+/* Small to the eye, not to a finger */
+.star::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--tap);
+  height: var(--tap);
+  translate: -50% -50%;
 }
 .star svg {
   width: 1.1em;
