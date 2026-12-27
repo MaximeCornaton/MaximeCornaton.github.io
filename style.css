@@ -312,7 +312,7 @@ article > p {
 /* From the line the name is written on to the top of its capital */
 .stars svg {
   height: 1cap;
-  fill: var(--lit, transparent);
+  fill: var(--lit, none);
   stroke: var(--lit, currentColor);
   stroke-width: 2;
   stroke-linejoin: round;
@@ -370,14 +370,6 @@ article > p {
   }
   .picture::before {
     transition: opacity 0.4s ease-out;
-  }
-  .stars {
-    transition: color var(--quick);
-  }
-  .stars svg {
-    transition:
-      fill var(--quick),
-      stroke var(--quick);
   }
   /* The picture leans towards the pointer */
   .picture {
