@@ -18,6 +18,7 @@
   --ink: light-dark(#14161c, #f2f3f6);
   --soft: light-dark(#5b606d, #9da2b0);
   --line: light-dark(#e4e6eb, #2b2e38);
+  --gold: #f5b400;
   --round: 16px;
   /* What stands on each side of the text. The row of projects goes through it, to the edges of the screen */
   --side: max(24px, (100% - 1040px) / 2);
@@ -117,7 +118,8 @@ header {
   padding: calc(3 * var(--air)) var(--side) 0;
 }
 h1,
-h2 {
+h2,
+.stars {
   font-family: Gabarito, system-ui, sans-serif;
   letter-spacing: -0.015em;
 }
@@ -139,7 +141,7 @@ h1 {
   --hue: #fb6340;
 }
 .word > :nth-child(5n + 2) {
-  --hue: #f5b400;
+  --hue: var(--gold);
 }
 .word > :nth-child(5n + 3) {
   --hue: #0bb87a;
@@ -219,9 +221,20 @@ article {
   flex: 0 0 min(504px, 84%, 56dvh);
   position: relative;
   scroll-snap-align: start;
+  /* The picture, then the name with the star after it, then the rest */
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
 }
+article > *,
+.picture {
+  grid-column: 1 / -1;
+}
+/* One link for the picture and the name, on the first two lines of the card */
 .page {
-  display: block;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template: subgrid / subgrid;
   text-decoration: none;
 }
 .picture {
@@ -243,9 +256,14 @@ img {
   height: auto;
   border-radius: var(--round);
 }
-h2 {
+/* The star is a letter of the name: the same line, the same size */
+h2,
+.stars {
+  grid-row: 2;
   margin-top: 14px;
   font-size: 26px;
+}
+h2 {
   text-transform: capitalize;
 }
 article > p {
@@ -265,12 +283,42 @@ article > p {
   color: var(--soft);
   font-size: 15px;
 }
-.stars {
-  white-space: nowrap;
-}
-.facts a {
+.code {
   color: var(--ink);
   font-weight: 700;
+}
+/* An outline, lit for whoever points at it */
+.stars {
+  grid-column: 2;
+  justify-self: start;
+  position: relative;
+  margin-left: 10px;
+  color: var(--soft);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.stars:focus-visible {
+  --lit: var(--gold);
+}
+/* Small to the eye, not to a finger */
+.stars::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--tap);
+  height: var(--tap);
+  translate: -50% -50%;
+}
+/* From the line the name is written on to the top of its capital */
+.stars svg {
+  height: 1cap;
+  fill: var(--lit, none);
+  stroke: var(--lit, currentColor);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.given {
+  font: 500 16px Nunito, system-ui, sans-serif;
 }
 
 @media (hover: hover) {
@@ -279,6 +327,10 @@ article > p {
   }
   #choices button:hover,
   #order:hover {
+    color: var(--ink);
+  }
+  .stars:hover {
+    --lit: var(--gold);
     color: var(--ink);
   }
   .page:hover .picture::before {
