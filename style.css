@@ -220,9 +220,19 @@ article {
   flex: 0 0 min(504px, 84%, 56dvh);
   position: relative;
   scroll-snap-align: start;
+  /* The picture, then the name with the star at its end, then the rest */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
 }
+article > * {
+  grid-column: 1 / -1;
+}
+/* One link for the picture and the name, on the first two lines of the card */
 .page {
-  display: block;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-rows: subgrid;
   text-decoration: none;
 }
 .picture {
@@ -244,8 +254,12 @@ img {
   height: auto;
   border-radius: var(--round);
 }
-h2 {
+h2,
+.star {
   margin-top: 14px;
+}
+h2 {
+  grid-row: 2;
   font-size: 26px;
   text-transform: capitalize;
 }
@@ -272,7 +286,11 @@ article > p {
 }
 /* An outline, filled for whoever points at it */
 .star {
+  grid-area: 2 / 2;
+  align-self: center;
   position: relative;
+  color: var(--soft);
+  font-size: 18px;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -286,8 +304,8 @@ article > p {
   translate: -50% -50%;
 }
 .star svg {
-  width: 1.1em;
-  vertical-align: -0.15em;
+  width: 1.3em;
+  vertical-align: middle;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
