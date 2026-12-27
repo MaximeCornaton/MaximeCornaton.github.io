@@ -63,10 +63,11 @@ async function cardOf({ name, description, homepage, html_url, pushed_at, starga
   find(".page").href = homepage;
   find("h2").textContent = name;
   find(".code").href = html_url;
-  find(".star").href = html_url;
+  find(".stars").href = html_url;
   for (const said of card.querySelectorAll(".name")) said.textContent = name;
-  // None yet is not worth saying.
   if (stargazers_count) find(".count").textContent = stargazers_count;
+  // None yet is not worth saying.
+  else find(".given").remove();
   for (const time of card.querySelectorAll("time")) {
     time.dateTime = pushed_at;
     time.textContent = ago(pushed_at, time.parentElement.lang);

@@ -118,7 +118,8 @@ header {
   padding: calc(3 * var(--air)) var(--side) 0;
 }
 h1,
-h2 {
+h2,
+.stars {
   font-family: Gabarito, system-ui, sans-serif;
   letter-spacing: -0.015em;
 }
@@ -220,19 +221,20 @@ article {
   flex: 0 0 min(504px, 84%, 56dvh);
   position: relative;
   scroll-snap-align: start;
-  /* The picture, then the name with the star at its end, then the rest */
+  /* The picture, then the name with the star after it, then the rest */
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto 1fr;
   align-content: start;
 }
-article > * {
+article > *,
+.picture {
   grid-column: 1 / -1;
 }
 /* One link for the picture and the name, on the first two lines of the card */
 .page {
   grid-row: 1 / span 2;
   display: grid;
-  grid-template-rows: subgrid;
+  grid-template: subgrid / subgrid;
   text-decoration: none;
 }
 .picture {
@@ -254,13 +256,14 @@ img {
   height: auto;
   border-radius: var(--round);
 }
+/* The star is a letter of the name: the same line, the same size */
 h2,
-.star {
+.stars {
+  grid-row: 2;
   margin-top: 14px;
+  font-size: 26px;
 }
 h2 {
-  grid-row: 2;
-  font-size: 26px;
   text-transform: capitalize;
 }
 article > p {
@@ -284,18 +287,21 @@ article > p {
   color: var(--ink);
   font-weight: 700;
 }
-/* An outline, filled for whoever points at it */
-.star {
-  grid-area: 2 / 2;
-  align-self: center;
+/* An outline, lit for whoever points at it */
+.stars {
+  grid-column: 2;
+  justify-self: start;
   position: relative;
+  margin-left: 10px;
   color: var(--soft);
-  font-size: 18px;
   white-space: nowrap;
   text-decoration: none;
 }
+.stars:focus-visible {
+  --lit: var(--gold);
+}
 /* Small to the eye, not to a finger */
-.star::before {
+.stars::before {
   content: "";
   position: absolute;
   inset: 50% auto auto 50%;
@@ -303,13 +309,16 @@ article > p {
   height: var(--tap);
   translate: -50% -50%;
 }
-.star svg {
-  width: 1.3em;
-  vertical-align: middle;
-  fill: none;
-  stroke: currentColor;
+/* From the line the name is written on to the top of its capital */
+.stars svg {
+  height: 1cap;
+  fill: var(--lit, none);
+  stroke: var(--lit, currentColor);
   stroke-width: 2;
   stroke-linejoin: round;
+}
+.given {
+  font: 500 16px Nunito, system-ui, sans-serif;
 }
 
 @media (hover: hover) {
@@ -317,13 +326,12 @@ article > p {
     text-decoration-color: currentColor;
   }
   #choices button:hover,
-  #order:hover,
-  .star:hover {
+  #order:hover {
     color: var(--ink);
   }
-  .star:hover svg {
-    fill: var(--gold);
-    stroke: var(--gold);
+  .stars:hover {
+    --lit: var(--gold);
+    color: var(--ink);
   }
   .page:hover .picture::before {
     opacity: 0.55;
